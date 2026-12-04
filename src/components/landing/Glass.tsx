@@ -173,7 +173,7 @@ export function GlassPane({ on }: { on: boolean }) {
       {map && <GlassFilter map={map} scale={56} blur={2.4} split={false} />}
       <div
         ref={box} aria-hidden style={map && on ? { backdropFilter: `url(#${map.id})` } : undefined}
-        className={`absolute inset-0 -z-10 rounded-[18px] transition-opacity duration-300 ${on ? "opacity-100" : "opacity-0"} ${map ? "bg-bg/65" : "bg-bg/75 backdrop-blur-xl"} shadow-[inset_0_1px_0_rgb(255_255_255/0.28),inset_0_0_0_1px_rgb(255_255_255/0.09),inset_0_-10px_24px_rgb(255_255_255/0.04),0_12px_40px_rgb(0_0_0/0.35)]`}
+        className={`absolute inset-0 -z-10 rounded-[18px] transition-opacity duration-300 ${on ? "opacity-100" : "opacity-0"} ${map ? "bg-gradient-to-b from-white/[0.14] to-bg/65" : "bg-gradient-to-b from-white/[0.16] to-bg/55 backdrop-blur-xl backdrop-saturate-150"} shadow-[inset_0_1px_0_rgb(255_255_255/0.5),inset_0_0_0_1px_rgb(255_255_255/0.09),inset_0_-10px_24px_rgb(255_255_255/0.04),0_12px_40px_rgb(0_0_0/0.35)]`}
       />
     </>
   );

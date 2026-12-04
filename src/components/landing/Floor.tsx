@@ -78,7 +78,7 @@ export function FloorPlan() {
                   p={arrive} n={n} key={z.id} ref={(el) => void (tabs.current[n] = el)} role="tab" id={`tab-${z.id}`} aria-selected={n === i} aria-controls="zone" tabIndex={n === i ? 0 : -1}
                   onClick={() => go(n)} style={{ gridArea: z.area }}
                   className={cx(
-                    "flex flex-col justify-between rounded-[10px] p-3 text-left transition-colors duration-300 sm:p-5",
+                    "gloss flex flex-col justify-between rounded-[10px] p-3 text-left transition-colors duration-300 sm:p-5",
                     n === i ? "bg-brand text-onbrand" : "bg-white/[0.06] text-ink hover:bg-white/10",
                   )}
                 >

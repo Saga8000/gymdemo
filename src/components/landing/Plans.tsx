@@ -38,7 +38,7 @@ export function Plans() {
             const monthly = p.amountPaise / Math.max(1, months);
             const saved = base && months > 1 ? base.amountPaise * months - p.amountPaise : 0;
             return (
-              <Deal key={p.id} p={scrollYProgress} i={i} of={plans.length} className={cx("flex flex-col rounded-2xl p-7 lg:p-8", hot ? "bg-brand text-onbrand lg:-my-7 lg:py-[3.75rem]" : "border border-white/10 bg-raised2")}>
+              <Deal key={p.id} p={scrollYProgress} i={i} of={plans.length} className={cx("gloss flex flex-col rounded-2xl p-7 lg:p-8", hot ? "bg-brand text-onbrand lg:-my-7 lg:py-[3.75rem]" : "border border-white/10 bg-raised2")}>
                 <h3 className="text-xl font-semibold">{p.name}</h3>
                 <p className={cx("mt-1 leading-relaxed", hot ? "text-onbrand/80" : "text-muted")}>{copy.pitch}</p>
                 <p className="mt-8 text-6xl font-semibold tracking-[-0.045em]">{inr(p.amountPaise)}</p>

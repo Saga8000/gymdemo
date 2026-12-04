@@ -21,7 +21,7 @@ function Panel({ i, className, title, text, children }: { i: number; className?:
   return (
     <motion.article
       ref={ref} style={still ? undefined : { rotateX, y, scale, opacity, transformPerspective: 1100, transformOrigin: "50% 100%" }}
-      className={cx("flex flex-col justify-between gap-10 overflow-hidden rounded-2xl border border-white/10 bg-raised p-6 sm:p-8", className)}
+      className={cx("flex flex-col justify-between gap-10 gloss overflow-hidden rounded-2xl border border-white/10 bg-raised p-6 sm:p-8", className)}
     >
       <div aria-hidden>{children}</div>
       <div>

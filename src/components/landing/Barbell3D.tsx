@@ -147,7 +147,7 @@ function Plate({ plate, offset, side, leaving, gym, brand, still, onHit, onLand,
   return (
     <group ref={ref} position-x={side * start} visible={still}>
       <mesh geometry={geo} castShadow receiveShadow>
-        <meshStandardMaterial color={look.color} metalness={look.metal} roughness={look.rough} side={THREE.DoubleSide} />
+        <meshStandardMaterial color={look.color} metalness={look.metal} roughness={look.rough * 0.42} envMapIntensity={1.5} side={THREE.DoubleSide} />
       </mesh>
       {/* steel hub */}
       <mesh rotation-z={Math.PI / 2}>
@@ -164,7 +164,7 @@ function Plate({ plate, offset, side, leaving, gym, brand, still, onHit, onLand,
   );
 }
 
-const Steel = ({ r, len, x = 0, rough = 0.26, color = "#c9cbd1" }: { r: number; len: number; x?: number; rough?: number; color?: string }) => (
+const Steel = ({ r, len, x = 0, rough = 0.14, color = "#c9cbd1" }: { r: number; len: number; x?: number; rough?: number; color?: string }) => (
   <mesh rotation-z={Math.PI / 2} position-x={x} castShadow>
     <cylinderGeometry args={[r, r, len, 40]} />
     <meshStandardMaterial color={color} metalness={1} roughness={rough} />
@@ -234,7 +234,7 @@ function Scene({ plates, gym, brand, still, yaw, strip, onFrame }: SceneProps) {
     const pm = new THREE.PMREMGenerator(gl);
     const env = pm.fromScene(new RoomEnvironment(), 0.04).texture;
     scene.environment = env;
-    scene.environmentIntensity = 0.32;
+    scene.environmentIntensity = 0.5;
     return () => {
       env.dispose();
       pm.dispose();
@@ -297,7 +297,7 @@ function Scene({ plates, gym, brand, still, yaw, strip, onFrame }: SceneProps) {
       <pointLight position={[12, 3, 9]} intensity={70} color="#ffffff" />
       <group ref={spin} rotation-y={REST_YAW}>
         <group ref={bar} position-y={AXLE}>
-          <Steel r={0.14} len={SHAFT * 2} rough={0.36} color="#b4b6bc" />
+          <Steel r={0.14} len={SHAFT * 2} rough={0.18} color="#c4c6cc" />
           {([1, -1] as const).map((s) => (
             <group key={s}>
               <Steel r={0.38} len={FLANGE} x={s * (SHAFT + FLANGE / 2)} />
