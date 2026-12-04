@@ -1,7 +1,7 @@
 "use client";
 
-import { motion } from "framer-motion";
-import { useEffect, useState } from "react";
+import { motion, useReducedMotion, useScroll, useTransform, type MotionValue } from "framer-motion";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Button, Chips, cx } from "@/components/ui";
 import { GYM, TIMETABLE, clock, type ClassKind } from "@/config/gym";
 import { Title, Widen } from "./Scroll";
@@ -24,7 +24,15 @@ export function useGymTime() {
   return t;
 }
 
+function Row({ p, i: n, className, children }: { p: MotionValue<number>; i: number; className: string; children: ReactNode }) {
+  const still = useReducedMotion(), i = Math.min(n, 5);
+  const x = useTransform(p, [i * 0.09, 0.5 + i * 0.09], [160 + i * 40, 0]), opacity = useTransform(p, [i * 0.09, 0.35 + i * 0.09], [0, 1]);
+  return <li className={className}><motion.div style={still ? undefined : { x, opacity }} className="grid grid-cols-[1fr_auto] items-center gap-x-5 gap-y-1 md:grid-cols-[9rem_1.4fr_1fr_9rem_auto]">{children}</motion.div></li>;
+}
+
 export function Classes() {
+  const list = useRef<HTMLUListElement>(null);
+  const { scrollYProgress: p } = useScroll({ target: list, offset: ["start 0.98", "start 0.36"] });
   const openTrial = useTrial();
   const now = useGymTime();
   const [picked, setPicked] = useState<number | null>(null);
@@ -57,14 +65,14 @@ export function Classes() {
           })}
         </div>
 
-        <ul className="mt-4 min-h-[420px] divide-y divide-white/10">
-          {rows.map((c) => {
+        <ul ref={list} className="mt-4 min-h-[420px] divide-y divide-white/10">
+          {rows.map((c, i) => {
             const start = c.h * 60 + c.m;
             const today = now?.day === day;
             const over = today && now.mins >= start + c.mins;
             const live = today && now.mins >= start && !over;
             return (
-              <li key={c.name + start} className={cx("grid grid-cols-[1fr_auto] items-center gap-x-5 gap-y-1 py-5 md:grid-cols-[9rem_1.4fr_1fr_9rem_auto]", over && "opacity-50")}>
+              <Row p={p} i={i} key={c.name + start} className={cx("py-5", over && "opacity-50")}>
                 <p className="order-2 text-[15px] tabular-nums text-muted md:order-none md:text-lg md:text-ink">{clock(c.h, c.m)}<span className="md:hidden">, {c.mins} min with {c.coach.split(" ")[0]}</span></p>
                 <h3 className="order-1 text-xl font-semibold tracking-tight md:order-none md:text-2xl">{c.name}</h3>
                 <p className="hidden text-muted md:block">{c.coach}</p>
@@ -75,7 +83,7 @@ export function Classes() {
                 >
                   Try this class
                 </Button>
-              </li>
+              </Row>
             );
           })}
           {!rows.length && (

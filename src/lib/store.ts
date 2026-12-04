@@ -1,7 +1,7 @@
 "use client";
 
 // Phase 0 data layer: one in-browser store, saved to localStorage and synced
-// across tabs, so the site, the admin panel and the member portal share data.
+// across tabs, so the site, and the admin panel share data.
 // Phase 1 replaces each action below with a call to the matching API route.
 
 import { useSyncExternalStore } from "react";

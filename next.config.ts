@@ -27,12 +27,14 @@ const headers = [
   },
 ];
 
+const base = process.env.PAGES_BASE; // set when building for GitHub Pages, e.g. /gymdemo
+
 const config: NextConfig = {
   poweredByHeader: false,
   outputFileTracingRoot: __dirname,
-  async headers() {
-    return [{ source: "/(.*)", headers }];
-  },
+  ...(base
+    ? { output: "export", basePath: base, trailingSlash: true, env: { NEXT_PUBLIC_BASE: base }, images: { loader: "custom", loaderFile: "./src/lib/pages-image.ts" } }
+    : { headers: async () => [{ source: "/(.*)", headers }] }),
 };
 
 export default config;

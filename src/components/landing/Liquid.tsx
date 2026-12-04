@@ -5,7 +5,7 @@ import { useEffect, useMemo, useRef, type RefObject } from "react";
 import * as THREE from "three";
 import { FullScreenQuad } from "three/examples/jsm/postprocessing/Pass.js";
 import { Fluid } from "./fluid";
-import { scrollSpeed } from "./motion";
+import { scrollSpeed, splashes } from "./motion";
 
 const BG = new THREE.Color("#0b0b0f").convertLinearToSRGB(); // undo three's conversion: the shader blends in display colours
 
@@ -130,6 +130,12 @@ export function Liquid({ brand = "#000000", glow = 0, still = false, scroll = fa
 
     const s = scrollSpeed.now;
     if (fluid && scroll && Math.abs(s) > 6) fluid.stir(Math.random(), 0.15 + Math.random() * 0.7, (Math.random() - 0.5) * 0.006, Math.max(-0.02, Math.min(0.02, s * 0.0003)), 0.012);
+    if (fluid && spot)
+      for (const s of splashes.splice(0))
+        for (let k = 0; k < 10; k++) {
+          const a = (k / 10) * Math.PI * 2, far = 0.05, push = 0.011 * s.power;
+          fluid.stir(s.x + (Math.cos(a) * far * size.height) / size.width, s.y + Math.sin(a) * far, (Math.cos(a) * push * size.height) / size.width, Math.sin(a) * push, 0.0022);
+        }
     const wet = fluid?.step(dt) ?? false;
 
     gl.setRenderTarget(picture);

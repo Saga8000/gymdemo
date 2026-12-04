@@ -46,13 +46,13 @@ export function Hero() {
     setPlates((p) => (fits(p.map((x) => x.kg), kg) ? [...p, { id, kg }] : p));
   }, []);
 
-  // The page's one entrance: as the loading screen lifts, the headline lands and the bar loads itself
+  // The page's one entrance: as the loading screen lifts, weights fall from above and load the bar
   const loaded = useLoaded();
   const started = useRef(false);
   useEffect(() => {
     if (!loaded || started.current) return;
     started.current = true;
-    OPENING.forEach((kg, i) => setTimeout(() => add(kg), still ? 0 : 500 + i * 330));
+    OPENING.forEach((kg, i) => setTimeout(() => add(kg), still ? 0 : 350 + i * 480));
   }, [loaded, add, still]);
 
   /* Scrolling lifts the bar: the hero stays put while the page scrolls past behind it */

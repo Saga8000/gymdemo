@@ -57,7 +57,7 @@ export default function Reminders() {
             <ul className="max-h-[420px] divide-y divide-white/10 overflow-y-auto border-t border-white/10">
               {waiting.map((p) => (
                 <li key={p.id} className="flex items-center gap-3 px-5 py-3">
-                  <Link href={`/admin/members/${p.memberId}`} className="min-w-0 flex-1 rounded font-medium hover:underline">
+                  <Link href={`/admin/members/view?id=${p.memberId}`} className="min-w-0 flex-1 rounded font-medium hover:underline">
                     <span className="block truncate">{who(p.memberId)}</span>
                     <span className="text-sm font-normal text-muted">{inr(p.amountPaise)}, {relativeDay(p.dueDate).toLowerCase()}</span>
                   </Link>

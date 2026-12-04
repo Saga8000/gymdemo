@@ -4,7 +4,7 @@ import Lenis from "lenis";
 import "lenis/dist/lenis.css";
 import { useEffect, useId, useRef, useState, type RefObject } from "react";
 import { useLoaded } from "@/components/loader/Loader";
-import { scrollSpeed as speed } from "./motion";
+import { glide, scrollSpeed as speed } from "./motion";
 
 // Smooth scrolling plus real refraction: an SVG displacement map used as a backdrop filter,
 // so live page content (text, photos, the 3D barbell) bends behind it.
@@ -19,6 +19,8 @@ export function SmoothScroll() {
   useEffect(() => {
     if (!loaded || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const lenis = new Lenis({ lerp: 0.095, anchors: true, prevent: (el) => !!el.closest("dialog") });
+    const plain = glide.to;
+    glide.to = (y) => lenis.scrollTo(y, { duration: 1.2 });
     lenis.on("scroll", (l: Lenis) => (speed.now = l.velocity));
     let raf = requestAnimationFrame(function loop(t) {
       lenis.raf(t);
@@ -27,6 +29,7 @@ export function SmoothScroll() {
     return () => {
       cancelAnimationFrame(raf);
       lenis.destroy();
+      glide.to = plain;
       speed.now = 0;
     };
   }, [loaded]);

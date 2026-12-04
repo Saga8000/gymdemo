@@ -108,7 +108,7 @@ export default function Dashboard() {
                 const m = who(p.memberId), done = remindedToday(db, m.id);
                 return (
                   <li key={p.id} className="flex flex-wrap items-center gap-x-4 gap-y-2.5 px-5 py-3">
-                    <Link href={`/admin/members/${m.id}`} className="min-w-[160px] flex-1 rounded font-medium hover:underline">{m.name}<span className="block text-sm font-normal text-muted">{relativeDay(p.dueDate)}</span></Link>
+                    <Link href={`/admin/members/view?id=${m.id}`} className="min-w-[160px] flex-1 rounded font-medium hover:underline">{m.name}<span className="block text-sm font-normal text-muted">{relativeDay(p.dueDate)}</span></Link>
                     <StatusBadge status={p.status} />
                     <span className="w-20 text-right font-semibold tabular-nums">{inr(p.amountPaise)}</span>
                     <span className="flex w-full gap-2 sm:w-auto">

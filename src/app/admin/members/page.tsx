@@ -95,7 +95,7 @@ function Members() {
               {rows.slice(at * PAGE, at * PAGE + PAGE).map((m) => (
                 <tr key={m.id} className="grid grid-cols-[1fr_auto] items-center gap-x-3 px-4 py-3 transition-colors hover:bg-white/[0.03] md:table-row md:p-0">
                   <td className="min-w-0 md:px-5 md:py-3">
-                    <Link href={`/admin/members/${m.id}`} className="flex items-center gap-3 rounded">
+                    <Link href={`/admin/members/view?id=${m.id}`} className="flex items-center gap-3 rounded">
                       <Avatar name={m.name} />
                       <span className="min-w-0"><span className="block truncate font-medium">{m.name}</span><span className="block text-sm text-muted">{phonePretty(m.phone)}</span></span>
                     </Link>

@@ -1,3 +1,4 @@
+import { Band } from "@/components/landing/Band";
 import { Classes } from "@/components/landing/Classes";
 import { Coaches } from "@/components/landing/Coaches";
 import { FloorPlan } from "@/components/landing/Floor";
@@ -21,11 +22,12 @@ export default function Home() {
       <GlassEdge />
       <a href="#floor" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-ink focus:px-4 focus:py-3 focus:text-bg">Skip to content</a>
       <Nav />
-      <main id="top">
+      <main id="top" className="overflow-x-clip">
         <Hero />
         <Stats />
         <FloorPlan />
         <Classes />
+        <Band />
         <Coaches />
         <Gallery />
         <Membership />

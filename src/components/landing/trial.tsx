@@ -1,19 +1,21 @@
 "use client";
 
-import Link from "next/link";
 import { createContext, useCallback, useContext, useState, type FormEvent, type ReactNode } from "react";
-import { Button, Field, Modal, btn } from "@/components/ui";
-import { LiftButton } from "@/components/ui/lift";
+import { useOrgName } from "@/components/brand";
+import { Button, Field, Modal } from "@/components/ui";
+import { LiftButton, LiftLink } from "@/components/ui/lift";
+import { GYM } from "@/config/gym";
 import { phonePretty, toE164 } from "@/lib/format";
 import { addEnquiry } from "@/lib/store";
 
 const Ctx = createContext<(interest?: string) => void>(() => {});
-/** Opens the trial form. Pass what the visitor was looking at so the gym knows. */
+/** Opens the contact form. Pass what the visitor was looking at so it goes in the WhatsApp message. */
 export const useTrial = () => useContext(Ctx);
 
 export function TrialProvider({ children }: { children: ReactNode }) {
   const [interest, setInterest] = useState<string | null>(null);
-  const [done, setDone] = useState<{ name: string; phone: string } | null>(null);
+  const [done, setDone] = useState<{ name: string; link: string } | null>(null);
+  const gym = useOrgName();
   const [errors, setErrors] = useState<{ name?: string; phone?: string }>({});
   const open = useCallback((i = "Free trial session") => {
     setDone(null);
@@ -34,34 +36,34 @@ export function TrialProvider({ children }: { children: ReactNode }) {
     setErrors(errs);
     if (errs.name || !phone) return;
     addEnquiry({ name, phone, interest: interest! });
-    setDone({ name: name.split(" ")[0], phone });
+    const text = `Hi ${gym}!\n\nName: ${name}\nContact number: ${phonePretty(phone)}\nI'm asking about: ${interest}`;
+    const link = `https://wa.me/${GYM.whatsapp}?text=${encodeURIComponent(text)}`;
+    window.open(link, "_blank", "noopener");
+    setDone({ name: name.split(" ")[0], link });
   };
 
   return (
     <Ctx.Provider value={open}>
       {children}
-      <Modal open={interest !== null} onClose={close} title={done ? "Request received" : "Book a free trial"}>
+      <Modal open={interest !== null} onClose={close} title={done ? "Almost done" : "Message us on WhatsApp"}>
         {done ? (
           <div>
-            <p className="display text-3xl">See you soon, {done.name}.</p>
-            <p className="mt-4 leading-relaxed text-muted">The front desk will message {phonePretty(done.phone)} to agree a time. Bring indoor shoes and a water bottle.</p>
-            <p className="mt-6 rounded-lg bg-white/5 p-4 text-sm leading-relaxed text-muted">
-              This is a demo, so no message goes out. Your request is now on the owner&rsquo;s dashboard.
-            </p>
+            <p className="display text-3xl">Now press send, {done.name}.</p>
+            <p className="mt-4 leading-relaxed text-muted">Your message is ready in WhatsApp. Once you send it, the front desk will reply there.</p>
             <div className="mt-6 flex flex-wrap gap-3">
-              <Link href="/login" className={btn("primary")}>See it as the owner</Link>
+              <LiftLink href={done.link} target="_blank" rel="noopener" size="md">Open WhatsApp again</LiftLink>
               <Button variant="quiet" onClick={close}>Close</Button>
             </div>
           </div>
         ) : (
           <form onSubmit={submit} noValidate className="space-y-5">
-            <p className="leading-relaxed text-muted">One session with a coach, about an hour. You don&rsquo;t need any experience.</p>
+            <p className="leading-relaxed text-muted">Fill in your name and number, and WhatsApp will open with your message written for you.</p>
             <div className="rounded-lg bg-white/5 px-4 py-3 text-[15px]">
               <span className="text-muted">You&rsquo;re asking about: </span>{interest}
             </div>
             <Field label="Your name" error={errors.name}>{(p) => <input {...p} name="name" autoComplete="name" maxLength={80} className="field" autoFocus />}</Field>
-            <Field label="Mobile number" error={errors.phone} hint="We'll use it once, to agree a time.">{(p) => <input {...p} name="phone" type="tel" inputMode="tel" autoComplete="tel" placeholder="98765 43210" className="field" />}</Field>
-            <LiftButton type="submit" className="w-full">Book a free trial</LiftButton>
+            <Field label="Mobile number" error={errors.phone} hint="So the front desk can reach you.">{(p) => <input {...p} name="phone" type="tel" inputMode="tel" autoComplete="tel" placeholder="98765 43210" className="field" />}</Field>
+            <LiftButton type="submit" className="w-full">Continue on WhatsApp</LiftButton>
           </form>
         )}
       </Modal>

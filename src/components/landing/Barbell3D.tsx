@@ -6,6 +6,7 @@ import * as THREE from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { Liquid } from "./Liquid";
 import { REST_YAW, lift, mix, moment } from "./lift";
+import { splashes } from "./motion";
 import { GAP, SLEEVE, specOf, used, type PlateSpec } from "./plates";
 
 const SHAFT = 6.55; // half the length between the collars
@@ -77,13 +78,17 @@ function faceTexture(spec: PlateSpec, gym: string, ink: string, brand: string) {
   return tex;
 }
 
-function Plate({ plate, offset, side, leaving, gym, brand, still, onLand, onGone }: {
-  plate: LoadedPlate; offset: number; side: 1 | -1; leaving: boolean; gym: string; brand: string; still: boolean; onLand: () => void; onGone: () => void;
+/* A plate falls from above the screen, hits the floor beside the sleeve, bounces, then slides on */
+function Plate({ plate, offset, side, leaving, gym, brand, still, onHit, onLand, onGone }: {
+  plate: LoadedPlate; offset: number; side: 1 | -1; leaving: boolean; gym: string; brand: string; still: boolean; onHit: (at: THREE.Vector3) => void; onLand: () => void; onGone: () => void;
 }) {
   const ref = useRef<THREE.Group>(null);
   const spec = specOf(plate.kg);
   const landed = useRef(false);
   const start = START + SLEEVE_LEN + 5;
+  const beside = START + SLEEVE_LEN + spec.thick / 2 + 0.35;
+  const high = useThree((s) => (s.size.width >= 1024 ? 17 : 34)); // tall phone screens show more of the air above
+  const drop = useRef({ falling: !still, y: high, v: 0, hits: 0, t: side === 1 ? 0 : -0.1 });
   const geo = useMemo(() => plateGeometry(spec), [spec]);
   const look = {
     brand: { color: brand, metal: 0, rough: 0.46, ink: "#0b0b0f" },
@@ -99,6 +104,33 @@ function Plate({ plate, offset, side, leaving, gym, brand, still, onLand, onGone
   useFrame((_, dt) => {
     const g = ref.current;
     if (!g) return;
+    const d = drop.current;
+    if (d.falling && !leaving) {
+      const s = Math.min(dt, 1 / 30);
+      d.t += s;
+      g.visible = d.t > 0;
+      if (d.t < 0) return;
+      d.v += high * 5 * s;
+      d.y -= d.v * s;
+      if (d.y <= 0) {
+        d.y = 0;
+        d.v *= -0.2;
+        if (!d.hits++) onHit(g.getWorldPosition(new THREE.Vector3()));
+      }
+      const air = d.y / high;
+      g.position.set(side * beside, d.y, 0);
+      g.rotation.set(g.rotation.x + s * 9 * air, side * air * 0.9, side * air * 1.3); // tumbles, then lands square
+      if (d.hits > 2 || (d.hits && Math.abs(d.v) < 1.5)) {
+        d.falling = false;
+        g.position.y = 0;
+        g.rotation.y = g.rotation.z = 0;
+      }
+      return;
+    }
+    g.visible = true;
+    g.position.y = ease(g.position.y, 0, 14, dt);
+    g.rotation.y = ease(g.rotation.y, 0, 14, dt);
+    g.rotation.z = ease(g.rotation.z, 0, 14, dt);
     const to = leaving ? start : offset;
     const cur = Math.abs(g.position.x);
     const next = still ? to : ease(cur, to, leaving ? 4 : 7, Math.min(dt, 0.05));
@@ -113,7 +145,7 @@ function Plate({ plate, offset, side, leaving, gym, brand, still, onLand, onGone
 
   const face = spec.thick / 2 - spec.thick * 0.14 + 0.006;
   return (
-    <group ref={ref} position-x={side * start}>
+    <group ref={ref} position-x={side * start} visible={still}>
       <mesh geometry={geo} castShadow receiveShadow>
         <meshStandardMaterial color={look.color} metalness={look.metal} roughness={look.rough} side={THREE.DoubleSide} />
       </mesh>
@@ -169,6 +201,14 @@ function Scene({ plates, gym, brand, still, yaw, strip, onFrame }: SceneProps) {
   const now = useRef({ front: 0, up: 0, spin: REST_YAW });
   const spot = useRef({ x: 0.72, y: 0.54, w: 0.46, h: 0.52 });
   const point = useMemo(() => new THREE.Vector3(), []);
+  const quake = useRef(0);
+  const hit = (at: THREE.Vector3, kg: number) => {
+    const power = 0.35 + kg / 40;
+    quake.current = Math.max(quake.current, power);
+    at.y = 0.4;
+    at.project(camera);
+    splashes.push({ x: at.x / 2 + 0.5, y: at.y / 2 + 0.5, power });
+  };
   const spin = useRef<THREE.Group>(null);
   const bar = useRef<THREE.Group>(null);
   const shake = useRef(0);
@@ -227,13 +267,16 @@ function Scene({ plates, gym, brand, still, yaw, strip, onFrame }: SceneProps) {
       ? { x: W * (0.15 + 0.045 * big), y: -H * 0.02, w: W, h: H, far: 30 * Math.max(1, 1.55 / a) * (1 + 0.07 * big), high: 4.8, look: 2.1 }
       : { x: -W * 0.05, y: box?.offsetTop ?? 0, w: W, h: box?.offsetHeight || H, far: 27, high: 4.8, look: 2.1 };
     const to = wide
-      ? { x: 0, y: 0, w: W, h: H, far: Math.max(29, 47 / a), high: 5, look: 4.75 }
+      ? { x: 0, y: H - screen, w: W, h: screen, far: Math.max(29, (47 * screen) / W), high: 5, look: 4.75 }
       : { x: -W * 0.095, y: H - screen * 0.86, w: W, h: screen * 0.4, far: 27, high: 4.8, look: 3.4 };
     const f = n.front, r = { x: mix(from.x, to.x, f), y: mix(from.y, to.y, f), w: W, h: mix(from.h, to.h, f) };
     const cam = camera as THREE.PerspectiveCamera;
     cam.fov = 30;
-    cam.position.set(0, mix(from.high, to.high, f), mix(from.far, to.far, f));
-    cam.lookAt(0, mix(from.look, to.look, f), 0);
+    // every weight that lands jolts the view
+    quake.current = ease(quake.current, 0, 7, dt);
+    const jolt = Math.sin(performance.now() / 17) * quake.current * 0.11;
+    cam.position.set(0, mix(from.high, to.high, f) + jolt, mix(from.far, to.far, f));
+    cam.lookAt(0, mix(from.look, to.look, f) + jolt, 0);
     cam.setViewOffset(r.w, r.h, -r.x, -r.y, W, H);
     cam.updateMatrixWorld();
 
@@ -267,7 +310,7 @@ function Scene({ plates, gym, brand, still, yaw, strip, onFrame }: SceneProps) {
             ([1, -1] as const).map((s) => (
               <Plate
                 key={`${p.id}:${s}`} plate={p} offset={p.off} side={s} leaving={p.leaving} gym={gym} brand={brand} still={still}
-                onLand={() => { if (!still) shake.current = Math.min(1, 0.35 + p.kg / 40); }} onGone={() => gone(p.id)}
+                onHit={(at) => hit(at, p.kg)} onLand={() => { if (!still) shake.current = Math.min(1, 0.35 + p.kg / 40); }} onGone={() => gone(p.id)}
               />
             )),
           )}

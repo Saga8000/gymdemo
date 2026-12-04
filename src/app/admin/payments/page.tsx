@@ -72,7 +72,7 @@ function Payments() {
             <tbody className="divide-y divide-white/10">
               {rows.slice(at * PAGE, at * PAGE + PAGE).map((p) => (
                 <tr key={p.id} className="grid grid-cols-[1fr_auto] items-center gap-x-3 gap-y-1.5 px-4 py-3.5 hover:bg-white/[0.03] md:table-row md:p-0">
-                  <td className="md:h-[60px] md:px-5"><Link href={`/admin/members/${p.memberId}`} className="rounded font-medium hover:underline">{names.get(p.memberId)}</Link></td>
+                  <td className="md:h-[60px] md:px-5"><Link href={`/admin/members/view?id=${p.memberId}`} className="rounded font-medium hover:underline">{names.get(p.memberId)}</Link></td>
                   <td className="hidden px-3 md:table-cell">{fullDate(p.dueDate)}</td>
                   <td className="order-3 text-sm text-muted md:px-3 md:text-base">
                     {p.paidAt ? (

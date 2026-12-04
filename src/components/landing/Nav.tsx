@@ -1,10 +1,9 @@
 "use client";
 
-import Link from "next/link";
 import { Menu, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Wordmark } from "@/components/brand";
-import { btn, cx } from "@/components/ui";
+import { cx } from "@/components/ui";
 import { LiftButton } from "@/components/ui/lift";
 import { GlassPane } from "./Glass";
 import { useTrial } from "./trial";
@@ -42,7 +41,6 @@ export function Nav() {
           ))}
         </nav>
         <div className="flex items-center gap-2">
-          <Link href="/login" className={btn("ghost", "md", "hidden sm:inline-flex")}>Sign in</Link>
           <LiftButton size="md" className="!hidden sm:!inline-flex" onClick={() => openTrial()}>Book a free trial</LiftButton>
           <button type="button" aria-expanded={menu} aria-controls="menu" aria-label={menu ? "Close menu" : "Open menu"} onClick={() => setMenu(!menu)} className="-mr-2 grid size-11 place-items-center rounded-full hover:bg-white/10 lg:hidden">
             {menu ? <X aria-hidden /> : <Menu aria-hidden />}
@@ -56,7 +54,6 @@ export function Nav() {
           ))}
           <div className="mt-auto grid gap-3">
             <LiftButton onClick={() => { setMenu(false); openTrial(); }}>Book a free trial</LiftButton>
-            <Link href="/login" className={btn("outline", "lg")}>Sign in</Link>
           </div>
         </nav>
       )}

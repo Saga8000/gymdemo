@@ -4,7 +4,7 @@
 export const GYM = {
   area: "Baner, Pune",
   address: "2nd Floor, Baner Road, Baner, Pune 411045",
-  email: "hello@powergym.example",
+  whatsapp: "918157978448", // every form on the website sends its message here. Country code first, digits only.
   map: { lat: 18.559, lon: 73.7868 },
   // index 0 is Sunday
   hours: [
@@ -102,7 +102,7 @@ export const TIMETABLE: GymClass[][] = [
 
 export const REVIEWS = [
   { quote: "I'd never touched a barbell. Eight weeks of Barbell basics later I deadlifted my own bodyweight.", name: "Sneha", since: "Joined in March" },
-  { quote: "I can see the day my plan runs out and pay for it on my phone. No one chases me at the front desk any more.", name: "Imran", since: "Monthly member" },
+  { quote: "They message me before my plan runs out and I pay on my phone. No one chases me at the front desk any more.", name: "Imran", since: "Monthly member" },
   { quote: "Nobody stares, nobody grunts for an audience. The coaches know my name and my numbers.", name: "Lakshmi", since: "Yearly member" },
 ];
 

@@ -33,7 +33,7 @@ export default function SettingsPage() {
 
   return (
     <>
-      <PageHead title="Settings" text="Changes show on your website and in the member portal straight away."><Link href="/" className={btn("quiet")}>View website</Link></PageHead>
+      <PageHead title="Settings" text="Changes show on your website straight away."><Link href="/" className={btn("quiet")}>View website</Link></PageHead>
       <div className="grid items-start gap-4 lg:grid-cols-2">
         <Card className="p-6">
           <h2 className="mb-5 text-lg font-semibold">Business</h2>

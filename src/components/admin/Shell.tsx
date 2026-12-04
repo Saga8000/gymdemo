@@ -47,7 +47,7 @@ function MemberSearch() {
     setQ("");
     setOpen(false);
     input.current?.blur();
-    router.push(`/admin/members/${id}`);
+    router.push(`/admin/members/view?id=${id}`);
   };
   const people = TYPES[db?.settings.businessType ?? "gym"].people.toLowerCase();
 
@@ -101,7 +101,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
   }, [revoked]);
   useEffect(() => {
     if (session === null) router.replace("/login");
-    else if (session?.role === "MEMBER") router.replace("/portal");
+    else if (session?.role === "MEMBER") router.replace("/login");
     else if (blocked && path === "/admin") router.replace("/admin/members");
   }, [session, blocked, path, router]);
   useEffect(() => setMenu(false), [path]);

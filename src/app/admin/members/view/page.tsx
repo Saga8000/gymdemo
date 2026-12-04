@@ -1,9 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useParams, useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { ArrowLeft, BellRing, Pencil, Trash2, Wallet } from "lucide-react";
-import { useState } from "react";
+import { Suspense, useState } from "react";
 import { MemberDrawer, PayModal } from "@/components/admin/forms";
 import { Button, Card, Confirm, Empty, StatusBadge, btn } from "@/components/ui";
 import { Ring } from "@/components/ui/ring";
@@ -14,11 +14,15 @@ import { can } from "@/lib/permissions";
 import { isOpen } from "@/lib/stats";
 import { createDue, deleteMember, remindedToday, sendReminders, useDB, useSession } from "@/lib/store";
 
-export default function MemberPage() {
+export default function Page() {
+  return <Suspense><MemberPage /></Suspense>;
+}
+
+function MemberPage() {
   const db = useDB()!;
   const role = useSession()?.role;
   const router = useRouter();
-  const { id } = useParams<{ id: string }>();
+  const id = useSearchParams().get("id") ?? "";
   const [edit, setEdit] = useState(false);
   const [del, setDel] = useState(false);
   const [pay, setPay] = useState<string | null>(null);

@@ -109,7 +109,11 @@ function Dialog({ open, onClose, title, side, children, footer }: { open: boolea
   useEffect(() => {
     const d = ref.current;
     if (!d) return;
-    if (open && !d.open) d.showModal();
+    if (open && !d.open) {
+      d.showModal();
+      // start in the first box, except on phones, where that would throw up the keyboard
+      if (matchMedia("(pointer: fine)").matches) d.querySelector<HTMLElement>("input.field")?.focus();
+    }
     if (!open && d.open) d.close();
   }, [open]);
   if (!open) return null;

@@ -5,7 +5,6 @@ import { useRouter } from "next/navigation";
 import { ChevronRight } from "lucide-react";
 import { Wordmark } from "@/components/brand";
 import { Avatar } from "@/components/ui";
-import { DEMO_MEMBER_ID } from "@/lib/seed";
 import { signIn, useDB } from "@/lib/store";
 import type { Role } from "@/lib/types";
 
@@ -13,14 +12,13 @@ const ACCOUNTS: { role: Role; title: string; text: string }[] = [
   { role: "OWNER", title: "Owner", text: "Dashboard, money, team and settings" },
   { role: "ADMIN", title: "Admin", text: "Runs the gym day to day" },
   { role: "STAFF", title: "Staff", text: "Front desk: members, payments, reminders" },
-  { role: "MEMBER", title: "Member", text: "Their own plan, with a button to pay" },
 ];
 
 export default function Login() {
   const db = useDB();
   const router = useRouter();
   const person = (r: Role) =>
-    r === "MEMBER" ? (db?.members.find((m) => m.id === DEMO_MEMBER_ID) ?? db?.members.find((m) => m.active))?.name : db?.users.find((u) => u.role === r && u.active)?.name;
+    db?.users.find((u) => u.role === r && u.active)?.name;
 
   return (
     <div className="flex min-h-[100dvh] flex-col">
@@ -34,7 +32,7 @@ export default function Login() {
             return (
               <li key={a.role}>
                 <button
-                  type="button" disabled={!name} onClick={() => { signIn(a.role); router.push(a.role === "MEMBER" ? "/portal" : a.role === "STAFF" ? "/admin/members" : "/admin"); }}
+                  type="button" disabled={!name} onClick={() => { signIn(a.role); router.push(a.role === "STAFF" ? "/admin/members" : "/admin"); }}
                   className="group flex w-full items-center gap-4 px-5 py-4 text-left transition-colors hover:bg-white/[0.06] focus-visible:-outline-offset-2 disabled:opacity-50"
                 >
                   <Avatar name={name ?? a.title} className="size-11" />
@@ -45,7 +43,6 @@ export default function Login() {
             );
           })}
         </ul>
-        <p className="mt-5 text-[15px] leading-relaxed text-muted">Try the owner in one tab and the member in another. When the member pays, the owner&rsquo;s dashboard updates by itself.</p>
       </main>
     </div>
   );

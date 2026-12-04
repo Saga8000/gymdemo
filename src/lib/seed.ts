@@ -100,7 +100,7 @@ export function seed(): DB {
 
   return {
     version: DB_VERSION,
-    settings: { name: "PowerGym", businessType: "gym", phone: "+915550100000", brandColor: "#ff5a1f", reminderTemplate: DEFAULT_TEMPLATE },
+    settings: { name: "PowerGym", businessType: "gym", phone: "+918157978448", brandColor: "#ff5a1f", reminderTemplate: DEFAULT_TEMPLATE },
     plans: DEFAULT_PLANS.map((p) => ({ ...p })),
     members,
     payments,

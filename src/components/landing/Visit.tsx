@@ -1,14 +1,12 @@
 "use client";
 
-import Link from "next/link";
-import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
+import { motion, useMotionTemplate, useReducedMotion, useScroll, useTransform } from "framer-motion";
 import { useRef } from "react";
 import { cx } from "@/components/ui";
 import { LiftButton, PlateMark } from "@/components/ui/lift";
 import { Wordmark, useOrgName } from "@/components/brand";
 import { GYM, clock } from "@/config/gym";
 import { phonePretty } from "@/lib/format";
-import { useDB } from "@/lib/store";
 import { useGymTime } from "./Classes";
 import { Title } from "./Scroll";
 import { useTrial } from "./trial";
@@ -19,6 +17,11 @@ export function Visit() {
   const now = useGymTime();
   const gym = useOrgName();
   const { lat, lon } = GYM.map;
+  // the map opens outwards from the gym
+  const map = useRef<HTMLDivElement>(null), still = useReducedMotion();
+  const { scrollYProgress } = useScroll({ target: map, offset: ["start 0.85", "start 0.1"] });
+  const spread = useTransform(scrollYProgress, [0, 1], [7, 78]);
+  const clipPath = useMotionTemplate`circle(${spread}% at 50% 50%)`;
   const today = now && GYM.hours[now.day];
   const open = !!today && now.mins >= today.open * 60 && now.mins < today.close * 60;
   const tomorrow = now && GYM.hours[(now.day + 1) % 7];
@@ -48,11 +51,13 @@ export function Visit() {
             </tbody>
           </table>
         </div>
-        <div className="relative min-h-[380px] bg-raised">
+        <div ref={map} className="relative min-h-[380px]">
+          <motion.div style={still ? undefined : { clipPath }} className="absolute inset-0 bg-raised">
           <iframe
             title={`Map showing ${gym} in ${GYM.area}`} loading="lazy" className="absolute inset-0 size-full [filter:invert(0.92)_hue-rotate(180deg)_grayscale(0.75)_contrast(0.9)]"
             src={`https://www.openstreetmap.org/export/embed.html?bbox=${lon - 0.012}%2C${lat - 0.007}%2C${lon + 0.012}%2C${lat + 0.007}&layer=mapnik&marker=${lat}%2C${lon}`}
           />
+          </motion.div>
         </div>
       </div>
     </section>
@@ -62,7 +67,6 @@ export function Visit() {
 export function Footer() {
   const openTrial = useTrial();
   const gym = useOrgName();
-  const phone = useDB()?.settings.phone ?? "";
   // a big plate rolls in from the right as you reach the end of the page
   const band = useRef<HTMLDivElement>(null), still = useReducedMotion();
   const { scrollYProgress: p } = useScroll({ target: band, offset: ["start 1", "end 0.9"] });
@@ -82,9 +86,7 @@ export function Footer() {
         <div className="wrap flex flex-wrap items-center justify-between gap-x-10 gap-y-6 py-10">
           <Wordmark />
           <ul className="flex flex-wrap gap-x-7 gap-y-2 text-[15px] text-muted">
-            <li>{phonePretty(phone)}</li>
-            <li><a className="hover:text-ink" href={`mailto:${GYM.email}`}>{GYM.email}</a></li>
-            <li><Link className="hover:text-ink" href="/login">Member and staff sign in</Link></li>
+            <li><button type="button" className="hover:text-ink" onClick={() => openTrial("A question")}>WhatsApp {phonePretty(`+${GYM.whatsapp}`)}</button></li>
           </ul>
         </div>
         <p className="wrap pb-10 text-sm text-faint">Demo website. The coaches, reviews, prices and address are sample content. Photos from Unsplash.</p>

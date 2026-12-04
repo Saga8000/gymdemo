@@ -126,7 +126,7 @@ export class Fluid {
 
   /** Drag the liquid at x,y (0 to 1, from bottom left) by dx,dy in the same units */
   stir(x: number, y: number, dx: number, dy: number, r = 0.0042) {
-    if (this.queue.length < 12) this.queue.push({ x, y, dx, dy, r });
+    if (this.queue.length < 24) this.queue.push({ x, y, dx, dy, r });
     this.quiet = 0;
   }
 
