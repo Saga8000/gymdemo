@@ -133,7 +133,7 @@ export function Liquid({ brand = "#000000", glow = 0, still = false, scroll = fa
   useEffect(() => {
     if (still) return;
     const el = gl.domElement;
-    const ripple = (cx: number, cy: number, t: number) => {
+    const ripple = (cx: number, cy: number, t: number, power = 1) => {
       const r = el.getBoundingClientRect();
       const x = cx - r.left, y = r.bottom - cy;
       if (x < -40 || x > r.width + 40 || y < -40 || y > r.height + 40) return void (last.current = null);
@@ -141,7 +141,7 @@ export function Liquid({ brand = "#000000", glow = 0, still = false, scroll = fa
       if (!p) return void (last.current = { x, y, t });
       const far = Math.hypot(x - p.x, y - p.y);
       if (far < 14 || t - p.t < GAP) return;
-      mat.uniforms.rings.value[next.current].set(x, y, 0, Math.min(1, 0.4 + far / 120));
+      mat.uniforms.rings.value[next.current].set(x, y, 0, power * Math.min(1, 0.4 + far / 120));
       next.current = (next.current + 1) % RINGS;
       last.current = { x, y, t };
     };
@@ -151,9 +151,9 @@ export function Liquid({ brand = "#000000", glow = 0, still = false, scroll = fa
       const f = e.touches[0], t = e.timeStamp / 1000;
       if (e.type === "touchstart") {
         last.current = null;
-        ripple(f.clientX, f.clientY - 30, t - 1); // so a tap makes a ring straight away
+        ripple(f.clientX, f.clientY - 30, t - 1, 1.5); // so a tap makes a ring straight away
       }
-      ripple(f.clientX, f.clientY, t);
+      ripple(f.clientX, f.clientY, t, 1.5); // a little stronger, to show on a small screen
     };
     window.addEventListener("pointermove", move, { passive: true });
     window.addEventListener("touchstart", touch, { passive: true });

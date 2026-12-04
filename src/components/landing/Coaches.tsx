@@ -10,6 +10,26 @@ import { Photo } from "./Photo";
 import { Rise, Title } from "./Scroll";
 import { useTrial } from "./trial";
 
+/**
+ * On a phone, opening a coach closes the one above, which would pull the new photo off the top of the screen.
+ * So the page follows the name while that happens, and brings it to rest just under the menu.
+ */
+function follow(el: HTMLElement) {
+  if (matchMedia("(min-width: 1024px)").matches) return;
+  const from = el.getBoundingClientRect().top, rest = 92, t0 = performance.now();
+  let stop = false;
+  const halt = () => void (stop = true);
+  window.addEventListener("touchstart", halt, { once: true, passive: true });
+  const step = (now: number) => {
+    const k = Math.min(1, Math.max(0, (now - t0) / 520)), at = rest + (from - rest) * (1 - k) ** 3;
+    if (stop) return;
+    window.scrollTo({ top: window.scrollY + el.getBoundingClientRect().top - at, behavior: "instant" });
+    if (k < 1) requestAnimationFrame(step);
+    else window.removeEventListener("touchstart", halt);
+  };
+  requestAnimationFrame(step);
+}
+
 export function Coaches() {
   const openTrial = useTrial();
   const [open, setOpen] = useState(COACHES[0].id);
@@ -41,7 +61,10 @@ export function Coaches() {
               <li key={c.id} className="border-b border-white/10">
                 <Rise x={i % 2 ? 110 : -110} y={0}>
                 <h3>
-                  <button type="button" aria-expanded={on} aria-controls={`coach-${c.id}`} onClick={() => setOpen(on ? "" : c.id)} className="group flex w-full items-center justify-between gap-4 py-5 text-left lg:py-6">
+                  <button type="button" aria-expanded={on} aria-controls={`coach-${c.id}`} onClick={(e) => {
+                      setOpen(on ? "" : c.id);
+                      if (!on) follow(e.currentTarget.closest("li")!);
+                    }} className="group flex w-full items-center justify-between gap-4 py-5 text-left lg:py-6">
                     <span className="sm:flex sm:items-baseline sm:gap-5">
                       <span className={cx("block font-display text-[1.7rem] font-semibold leading-tight tracking-tight transition-colors lg:text-4xl", !on && "text-ink/65 group-hover:text-ink")}>{c.name}</span>
                       <span className="text-muted">{c.focus}</span>
@@ -54,9 +77,12 @@ export function Coaches() {
                   {on && (
                     <motion.div id={`coach-${c.id}`} initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }} className="overflow-hidden">
                       <div className="grid gap-6 pb-7 sm:grid-cols-2">
-                        <motion.div initial={still ? false : { clipPath: "inset(30% 34% 30% 34% round 12px)" }} whileInView={{ clipPath: "inset(0% 0% 0% 0% round 12px)" }} viewport={{ once: true, amount: 0.35 }} transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }} className="relative aspect-[4/3] sm:col-span-2 lg:hidden">
-                          <motion.div initial={still ? false : { scale: 1.4 }} whileInView={{ scale: 1 }} viewport={{ once: true, amount: 0.35 }} transition={{ duration: 1.2, ease: [0.22, 1, 0.36, 1] }} className="absolute inset-0">
+                        {/* the outer box is what's watched: a clipped element counts as mostly out of view and might never open */}
+                        <motion.div initial={still ? false : "shut"} whileInView="open" viewport={{ once: true, margin: "0px 0px -12% 0px" }} className="relative aspect-[4/3] sm:col-span-2 lg:hidden">
+                          <motion.div variants={{ shut: { clipPath: "inset(30% 34% 30% 34% round 12px)" }, open: { clipPath: "inset(0% 0% 0% 0% round 12px)" } }} transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }} className="absolute inset-0">
+                          <motion.div variants={{ shut: { scale: 1.4 }, open: { scale: 1 } }} transition={{ duration: 1.2, ease: [0.22, 1, 0.36, 1] }} className="absolute inset-0">
                             <Photo src={c.img} alt="" fill sizes="100vw" className="object-cover" style={{ objectPosition: c.pos }} />
+                          </motion.div>
                           </motion.div>
                         </motion.div>
                         <p className="max-w-[40ch] leading-relaxed text-ink/85">{c.bio} Coaching for {c.years} years.</p>

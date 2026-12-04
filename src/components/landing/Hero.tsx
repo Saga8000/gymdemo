@@ -126,7 +126,7 @@ export function Hero() {
   const up = () => (drag.current = null);
 
   return (
-    <section ref={track} aria-label="Introduction" className="relative">
+    <section ref={track} data-ripples aria-label="Introduction" className="relative">
       <div ref={pin} className="relative flex min-h-[100svh] flex-col overflow-hidden pt-[72px] motion-safe:sticky motion-safe:top-0">
         <div
           onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}
