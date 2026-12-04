@@ -1,0 +1,285 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --brand: 255 90 31;
+  --on-brand: 11 11 15;
+  color-scheme: dark;
+}
+
+@layer base {
+  html {
+    background: #0b0b0f;
+    scroll-behavior: smooth;
+    scroll-padding-top: 20px; /* sections have their own space at the top */
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    @apply bg-bg font-sans text-ink antialiased;
+  }
+  html:has(dialog[open]) {
+    overflow: hidden;
+  }
+  ::selection {
+    background: rgb(var(--brand));
+    color: rgb(var(--on-brand));
+  }
+  :focus-visible {
+    outline: 2px solid rgb(var(--brand));
+    outline-offset: 3px;
+  }
+  button:not(:disabled),
+  summary {
+    cursor: pointer;
+  }
+  select option {
+    background: #1d1d24;
+    color: #f4f2ee;
+  }
+}
+
+@layer components {
+  .glass {
+    @apply border border-white/10 bg-white/5 backdrop-blur-xl;
+  }
+  .display {
+    @apply font-display font-semibold tracking-[-0.03em];
+    line-height: 0.98;
+    word-spacing: 0.1em;
+    text-wrap: balance;
+  }
+  .wrap {
+    @apply mx-auto w-full max-w-[1320px] px-5 sm:px-8 lg:px-12;
+  }
+  .field {
+    @apply h-11 w-full rounded-lg border border-white/15 bg-black/30 px-3.5 text-[15px] text-ink placeholder:text-faint;
+    @apply transition-colors hover:border-white/25 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/30;
+  }
+  .field[aria-invalid="true"] {
+    @apply border-bad;
+  }
+  textarea.field {
+    @apply h-auto py-2.5 leading-relaxed;
+  }
+}
+
+/* Plate button: the plate rolls from one end to the other, pulling a lighter fill behind it */
+.lift {
+  --pad: 5px;
+  --roll: 0.62s cubic-bezier(0.3, 1.08, 0.4, 1);
+  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  height: var(--h);
+  padding: 0 calc(var(--h) + 4px) 0 var(--lead);
+  border-radius: 999px;
+  overflow: hidden;
+  isolation: isolate;
+  white-space: nowrap;
+  font-weight: 600;
+  background: var(--fill);
+  color: var(--text);
+  box-shadow: inset 0 0 0 1.5px var(--edge, transparent);
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), color 0.3s;
+}
+.lift::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--wake);
+  transform: translateX(112%);
+  transition: transform var(--roll);
+}
+.lift-label { transition: transform var(--roll); }
+.lift-track {
+  position: absolute;
+  inset: var(--pad);
+  pointer-events: none;
+  transition: transform var(--roll);
+}
+.lift-plate {
+  position: absolute;
+  right: 0;
+  top: 0;
+  height: 100%;
+  width: auto;
+  aspect-ratio: 1;
+  transition: transform var(--roll);
+}
+.lift:active { transform: scale(0.965); }
+.lift:disabled { opacity: 0.45; pointer-events: none; }
+.lift-md { --h: 44px; --lead: 21px; --pad: 4px; font-size: 15px; }
+.lift-lg { --h: 50px; --lead: 18px; font-size: 15.5px; }
+@media (min-width: 640px) {
+  .lift-lg { --h: 58px; --lead: 28px; font-size: 17px; }
+}
+.lift-brand { --fill: rgb(var(--brand)); --text: rgb(var(--on-brand)); --wake: rgb(255 255 255 / 0.2); --plate: #0b0b0f; --mark: rgb(var(--brand)); }
+.lift-dark { --fill: #0b0b0f; --text: #f4f2ee; --wake: rgb(255 255 255 / 0.13); --plate: rgb(var(--brand)); --mark: #0b0b0f; }
+.lift-line { --fill: rgb(11 11 15 / 0.45); --text: #f4f2ee; --edge: rgb(255 255 255 / 0.24); --wake: #f4f2ee; --plate: #f4f2ee; --mark: #0b0b0f; }
+@media (hover: hover) {
+  .lift:hover::before { transform: none; }
+  .lift:hover .lift-track { transform: translateX(calc(var(--h) - 2 * var(--pad) - 100%)); }
+  .lift:hover .lift-plate { transform: rotate(-1.5turn); }
+  .lift:hover .lift-label { transform: translateX(calc(var(--h) + 4px - var(--lead))); }
+  .lift-line:hover { --text: #0b0b0f; --plate: #0b0b0f; --mark: #f4f2ee; }
+}
+.lift-plate circle, .lift-plate path { transition: fill 0.3s, stroke 0.3s; }
+
+/* Everyday buttons: a fill rolls in from the right, and leading icons sit on a small plate */
+.wipe {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+.wipe::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--wipe);
+  transform: translateX(112%);
+  transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@media (hover: hover) {
+  .wipe:hover::before { transform: none; }
+}
+.btn-primary > svg:first-child {
+  box-sizing: content-box;
+  margin-left: -10px;
+  padding: 6px;
+  border-radius: 999px;
+  background: rgb(var(--on-brand));
+  color: rgb(var(--brand));
+  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.btn-sm.btn-primary > svg:first-child { margin-left: -7px; padding: 5px; }
+@media (hover: hover) {
+  .btn-primary:hover > svg:first-child { transform: rotate(-1turn); }
+}
+
+/* Plates you load in the hero */
+.plate-chip {
+  box-shadow: inset 0 0 0 2px rgb(255 255 255 / 0.16), inset 0 0 0 5px rgb(0 0 0 / 0.16), inset 0 -5px 10px rgb(0 0 0 / 0.22), 0 5px 12px rgb(0 0 0 / 0.35);
+  transition: transform 0.5s cubic-bezier(0.3, 1.5, 0.5, 1), opacity 0.2s;
+}
+@media (hover: hover) {
+  .plate-chip:hover:not(:disabled) { transform: translateY(-6px) rotate(-14deg); }
+}
+.plate-chip:active:not(:disabled) { transform: scale(0.9); transition-duration: 0.12s; }
+
+/* A small bar going up and down next to "Scroll to lift the bar" */
+.scroll-cue {
+  position: relative;
+  width: 26px;
+  height: 26px;
+}
+.scroll-cue::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 100%;
+  height: 12px;
+  margin-top: -6px;
+  background: linear-gradient(rgb(var(--brand)), rgb(var(--brand))) 2px 0 / 4px 100% no-repeat, linear-gradient(rgb(var(--brand)), rgb(var(--brand))) 20px 0 / 4px 100% no-repeat, linear-gradient(currentColor, currentColor) 0 50% / 100% 2px no-repeat;
+  animation: cue 2.2s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+}
+@keyframes cue {
+  0%, 12% { transform: translateY(8px); }
+  50%, 64% { transform: translateY(-8px); }
+  100% { transform: translateY(8px); }
+}
+
+dialog {
+  color: inherit;
+}
+dialog::backdrop {
+  background: rgb(5 5 8 / 0.72);
+  backdrop-filter: blur(4px);
+  animation: fade 0.25s ease-out;
+}
+dialog[open] > .sheet-right {
+  animation: from-right 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+dialog[open] > .sheet-center {
+  animation: rise 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes fade {
+  from { opacity: 0; }
+}
+@keyframes from-right {
+  from { transform: translateX(100%); }
+}
+@keyframes rise {
+  from { transform: translateY(24px); opacity: 0; }
+}
+@keyframes shimmer {
+  to { background-position: -200% 0; }
+}
+.skeleton {
+  background: linear-gradient(90deg, rgb(255 255 255 / 0.05) 25%, rgb(255 255 255 / 0.1) 50%, rgb(255 255 255 / 0.05) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.6s linear infinite;
+}
+
+/* Loading screen */
+.loader {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  display: grid;
+  place-items: center;
+  background: #000;
+  transition: transform 0.8s cubic-bezier(0.76, 0, 0.24, 1);
+  /* if the script never runs, the page still appears */
+  animation: loader-failsafe 0.01s 15s forwards;
+}
+.loader-up {
+  transform: translateY(-100%);
+}
+.loader-num {
+  display: flex;
+  align-items: baseline;
+  margin-top: 4px;
+  font-family: var(--font-digits), "Bodoni MT", Didot, serif;
+  font-size: 68px;
+  font-weight: 700;
+  line-height: 1;
+  color: #fff;
+  transform: scaleX(0.46);
+}
+.loader-num small {
+  margin-left: 3px;
+  font-size: 0.45em;
+}
+@keyframes loader-failsafe {
+  to { visibility: hidden; }
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Recharts draws its own focus box; ours comes from :focus-visible */
+.recharts-wrapper *:focus:not(:focus-visible) {
+  outline: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  .loader { animation: loader-failsafe 0.01s 15s forwards !important; }
+}

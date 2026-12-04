@@ -1,0 +1,75 @@
+"use client";
+
+import Image from "next/image";
+import { AnimatePresence, motion, useMotionTemplate, useReducedMotion, useScroll, useTransform } from "framer-motion";
+import { Plus } from "lucide-react";
+import { useRef, useState } from "react";
+import { cx } from "@/components/ui";
+import { LiftButton } from "@/components/ui/lift";
+import { COACHES } from "@/config/gym";
+import { Title } from "./Scroll";
+import { useTrial } from "./trial";
+
+export function Coaches() {
+  const openTrial = useTrial();
+  const [open, setOpen] = useState(COACHES[0].id);
+  const current = COACHES.find((c) => c.id === open) ?? COACHES[0];
+  // the photo opens from a slit to its full size as you scroll to it
+  const still = useReducedMotion(), photo = useRef<HTMLDivElement>(null);
+  const { scrollYProgress: p } = useScroll({ target: photo, offset: ["start 0.95", "start 0.25"] });
+  const v = useTransform(p, [0, 1], [34, 0]), h = useTransform(p, [0, 1], [30, 0]), scale = useTransform(p, [0, 1], [1.35, 1]);
+  const clipPath = useMotionTemplate`inset(${v}% ${h}% ${v}% ${h}% round 16px)`;
+
+  return (
+    <section id="coaches" className="wrap py-24 lg:py-36">
+      <Title text="Ask the person who’s done it" className="max-w-[14ch]" />
+      <div className="mt-10 grid gap-10 lg:mt-14 lg:grid-cols-12 lg:gap-14">
+        <motion.div ref={photo} style={still ? undefined : { clipPath }} className="relative hidden overflow-hidden rounded-2xl bg-raised lg:col-span-5 lg:block">
+          <motion.div style={still ? undefined : { scale }} className="absolute inset-0">
+          <AnimatePresence initial={false}>
+            <motion.div key={current.id} initial={{ opacity: 0, scale: 1.04 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }} className="absolute inset-0">
+              <Image src={current.img} alt="" fill sizes="520px" className="object-cover" style={{ objectPosition: current.pos }} />
+            </motion.div>
+          </AnimatePresence>
+          </motion.div>
+        </motion.div>
+
+        <ul className="border-t border-white/10 lg:col-span-7">
+          {COACHES.map((c) => {
+            const on = c.id === open;
+            return (
+              <li key={c.id} className="border-b border-white/10">
+                <h3>
+                  <button type="button" aria-expanded={on} aria-controls={`coach-${c.id}`} onClick={() => setOpen(on ? "" : c.id)} className="group flex w-full items-center justify-between gap-4 py-5 text-left lg:py-6">
+                    <span className="sm:flex sm:items-baseline sm:gap-5">
+                      <span className={cx("block font-display text-[1.7rem] font-semibold leading-tight tracking-tight transition-colors lg:text-4xl", !on && "text-ink/65 group-hover:text-ink")}>{c.name}</span>
+                      <span className="text-muted">{c.focus}</span>
+                    </span>
+                    <Plus aria-hidden className={cx("shrink-0 transition-transform duration-300 ease-out", on && "rotate-45")} />
+                  </button>
+                </h3>
+                <AnimatePresence initial={false}>
+                  {on && (
+                    <motion.div id={`coach-${c.id}`} initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }} className="overflow-hidden">
+                      <div className="grid gap-6 pb-7 sm:grid-cols-2">
+                        <div className="relative aspect-[4/3] overflow-hidden rounded-xl sm:col-span-2 lg:hidden">
+                          <Image src={c.img} alt="" fill sizes="100vw" className="object-cover" style={{ objectPosition: c.pos }} />
+                        </div>
+                        <p className="max-w-[40ch] leading-relaxed text-ink/85">{c.bio} Coaching for {c.years} years.</p>
+                        <div>
+                          <p className="font-medium">Good to ask about</p>
+                          <ul className="mt-2 space-y-1 text-muted">{c.asks.map((a) => <li key={a}>{a}</li>)}</ul>
+                        </div>
+                        <LiftButton tone="line" size="md" className="justify-self-start" onClick={() => openTrial(`A session with ${c.name}`)}>Train with {c.name.split(" ")[0]}</LiftButton>
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+    </section>
+  );
+}
