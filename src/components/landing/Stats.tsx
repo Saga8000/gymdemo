@@ -2,6 +2,7 @@
 
 import { animate, useInView, useReducedMotion } from "framer-motion";
 import { useEffect, useRef } from "react";
+import { Rise } from "./Scroll";
 import { GYM, TIMETABLE, ZONES } from "@/config/gym";
 
 // Counted from the gym's own data, so the numbers stay true when the data changes
@@ -32,11 +33,11 @@ function Count({ to }: { to: number }) {
 export const Stats = () => (
   <section aria-label="The gym in numbers" className="border-y border-white/10">
     <dl className="wrap grid grid-cols-2 gap-x-6 gap-y-10 py-14 lg:grid-cols-4 lg:py-20">
-      {STATS.map(([n, label]) => (
-        <div key={label} className="flex flex-col-reverse justify-end">
+      {STATS.map(([n, label], i) => (
+        <Rise key={label} x={i % 2 ? 70 : -70} y={40} scale={0.7} className="flex flex-col-reverse justify-end">
           <dt className="mt-3 max-w-[20ch] text-balance leading-snug text-muted">{label}</dt>
           <dd className="display text-[clamp(3.2rem,7vw,6rem)]"><Count to={n} /></dd>
-        </div>
+        </Rise>
       ))}
     </dl>
   </section>

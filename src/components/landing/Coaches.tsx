@@ -1,13 +1,13 @@
 "use client";
 
-import Image from "next/image";
 import { AnimatePresence, motion, useMotionTemplate, useReducedMotion, useScroll, useTransform } from "framer-motion";
 import { Plus } from "lucide-react";
 import { useRef, useState } from "react";
 import { cx } from "@/components/ui";
 import { LiftButton } from "@/components/ui/lift";
 import { COACHES } from "@/config/gym";
-import { Title } from "./Scroll";
+import { Photo } from "./Photo";
+import { Rise, Title } from "./Scroll";
 import { useTrial } from "./trial";
 
 export function Coaches() {
@@ -28,17 +28,18 @@ export function Coaches() {
           <motion.div style={still ? undefined : { scale }} className="absolute inset-0">
           <AnimatePresence initial={false}>
             <motion.div key={current.id} initial={{ opacity: 0, scale: 1.04 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }} className="absolute inset-0">
-              <Image src={current.img} alt="" fill sizes="520px" className="object-cover" style={{ objectPosition: current.pos }} />
+              <Photo src={current.img} alt="" fill sizes="520px" className="object-cover" style={{ objectPosition: current.pos }} />
             </motion.div>
           </AnimatePresence>
           </motion.div>
         </motion.div>
 
         <ul className="border-t border-white/10 lg:col-span-7">
-          {COACHES.map((c) => {
+          {COACHES.map((c, i) => {
             const on = c.id === open;
             return (
               <li key={c.id} className="border-b border-white/10">
+                <Rise x={i % 2 ? 110 : -110} y={0}>
                 <h3>
                   <button type="button" aria-expanded={on} aria-controls={`coach-${c.id}`} onClick={() => setOpen(on ? "" : c.id)} className="group flex w-full items-center justify-between gap-4 py-5 text-left lg:py-6">
                     <span className="sm:flex sm:items-baseline sm:gap-5">
@@ -48,13 +49,16 @@ export function Coaches() {
                     <Plus aria-hidden className={cx("shrink-0 transition-transform duration-300 ease-out", on && "rotate-45")} />
                   </button>
                 </h3>
+                </Rise>
                 <AnimatePresence initial={false}>
                   {on && (
                     <motion.div id={`coach-${c.id}`} initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }} className="overflow-hidden">
                       <div className="grid gap-6 pb-7 sm:grid-cols-2">
-                        <div className="relative aspect-[4/3] overflow-hidden rounded-xl sm:col-span-2 lg:hidden">
-                          <Image src={c.img} alt="" fill sizes="100vw" className="object-cover" style={{ objectPosition: c.pos }} />
-                        </div>
+                        <motion.div initial={still ? false : { clipPath: "inset(30% 34% 30% 34% round 12px)" }} whileInView={{ clipPath: "inset(0% 0% 0% 0% round 12px)" }} viewport={{ once: true, amount: 0.35 }} transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }} className="relative aspect-[4/3] sm:col-span-2 lg:hidden">
+                          <motion.div initial={still ? false : { scale: 1.4 }} whileInView={{ scale: 1 }} viewport={{ once: true, amount: 0.35 }} transition={{ duration: 1.2, ease: [0.22, 1, 0.36, 1] }} className="absolute inset-0">
+                            <Photo src={c.img} alt="" fill sizes="100vw" className="object-cover" style={{ objectPosition: c.pos }} />
+                          </motion.div>
+                        </motion.div>
                         <p className="max-w-[40ch] leading-relaxed text-ink/85">{c.bio} Coaching for {c.years} years.</p>
                         <div>
                           <p className="font-medium">Good to ask about</p>

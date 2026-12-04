@@ -8,7 +8,7 @@ import { Wordmark, useOrgName } from "@/components/brand";
 import { GYM, clock } from "@/config/gym";
 import { phonePretty } from "@/lib/format";
 import { useGymTime } from "./Classes";
-import { Title } from "./Scroll";
+import { Title, useWide } from "./Scroll";
 import { useTrial } from "./trial";
 
 const ORDER = [1, 2, 3, 4, 5, 6, 0];
@@ -18,10 +18,13 @@ export function Visit() {
   const gym = useOrgName();
   const { lat, lon } = GYM.map;
   // the map opens outwards from the gym
-  const map = useRef<HTMLDivElement>(null), still = useReducedMotion();
+  const map = useRef<HTMLDivElement>(null), still = useReducedMotion(), wide = useWide();
   const { scrollYProgress } = useScroll({ target: map, offset: ["start 0.85", "start 0.1"] });
   const spread = useTransform(scrollYProgress, [0, 1], [7, 78]);
-  const clipPath = useMotionTemplate`circle(${spread}% at 50% 50%)`;
+  const circle = useMotionTemplate`circle(${spread}% at 50% 50%)`;
+  const edge = useTransform(scrollYProgress, [0, 0.55], [24, 0]), round = useTransform(scrollYProgress, [0, 0.55], [60, 0]);
+  const card = useMotionTemplate`inset(${edge}% round ${round}px)`; // on a phone it opens as a card, sooner
+  const clipPath = wide ? circle : card;
   const today = now && GYM.hours[now.day];
   const open = !!today && now.mins >= today.open * 60 && now.mins < today.close * 60;
   const tomorrow = now && GYM.hours[(now.day + 1) % 7];
@@ -54,7 +57,7 @@ export function Visit() {
         <div ref={map} className="relative min-h-[380px]">
           <motion.div style={still ? undefined : { clipPath }} className="absolute inset-0 bg-raised">
           <iframe
-            title={`Map showing ${gym} in ${GYM.area}`} loading="lazy" className="absolute inset-0 size-full [filter:invert(0.92)_hue-rotate(180deg)_grayscale(0.75)_contrast(0.9)]"
+            title={`Map showing ${gym} in ${GYM.area}`} loading="lazy" className="absolute inset-0 size-full [@media(pointer:coarse)]:pointer-events-none [filter:invert(0.92)_hue-rotate(180deg)_grayscale(0.75)_contrast(0.9)]"
             src={`https://www.openstreetmap.org/export/embed.html?bbox=${lon - 0.012}%2C${lat - 0.007}%2C${lon + 0.012}%2C${lat + 0.007}&layer=mapnik&marker=${lat}%2C${lon}`}
           />
           </motion.div>
@@ -74,7 +77,7 @@ export function Footer() {
   return (
     <footer className="bg-brand text-onbrand">
       <div ref={band} className="relative overflow-hidden">
-        <motion.div aria-hidden style={still ? undefined : { x }} className="absolute -right-[18%] bottom-0 hidden aspect-square h-[112%] [--mark:rgb(var(--brand))] [--plate:#0b0b0f] md:block lg:right-[-6%]">
+        <motion.div aria-hidden style={still ? undefined : { x }} className="absolute -right-32 bottom-6 aspect-square h-60 md:-right-[18%] md:bottom-0 md:h-[112%] [--mark:rgb(var(--brand))] [--plate:#0b0b0f] lg:right-[-6%]">
           <motion.div style={still ? undefined : { rotate }} className="size-full"><PlateMark name={gym} className="size-full" /></motion.div>
         </motion.div>
         <div className="wrap relative py-16 lg:py-24">

@@ -4,7 +4,7 @@ import { motion, useReducedMotion, useScroll, useTransform, type MotionValue } f
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Button, Chips, cx } from "@/components/ui";
 import { GYM, TIMETABLE, clock, type ClassKind } from "@/config/gym";
-import { Title, Widen } from "./Scroll";
+import { Title, useRise, Widen } from "./Scroll";
 import { useTrial } from "./trial";
 
 const ORDER = [1, 2, 3, 4, 5, 6, 0];
@@ -26,8 +26,9 @@ export function useGymTime() {
 
 function Row({ p, i: n, className, children }: { p: MotionValue<number>; i: number; className: string; children: ReactNode }) {
   const still = useReducedMotion(), i = Math.min(n, 5);
+  const { ref, style, wide } = useRise<HTMLLIElement>({ y: 46, rotateX: -60, scale: 0.92 });
   const x = useTransform(p, [i * 0.09, 0.5 + i * 0.09], [160 + i * 40, 0]), opacity = useTransform(p, [i * 0.09, 0.35 + i * 0.09], [0, 1]);
-  return <li className={className}><motion.div style={still ? undefined : { x, opacity }} className="grid grid-cols-[1fr_auto] items-center gap-x-5 gap-y-1 md:grid-cols-[9rem_1.4fr_1fr_9rem_auto]">{children}</motion.div></li>;
+  return <li ref={ref} className={className}><motion.div style={still || !wide ? style : { x, opacity }} className="grid grid-cols-[1fr_auto] items-center gap-x-5 gap-y-1 md:grid-cols-[9rem_1.4fr_1fr_9rem_auto]">{children}</motion.div></li>;
 }
 
 export function Classes() {

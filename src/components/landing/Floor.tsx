@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import { AnimatePresence, motion, useMotionValueEvent, useReducedMotion, useScroll, useTransform, type HTMLMotionProps, type MotionValue } from "framer-motion";
 import { useRef, useState, type KeyboardEvent, type Ref } from "react";
 import { cx } from "@/components/ui";
@@ -8,7 +7,8 @@ import { PlateMark } from "@/components/ui/lift";
 import { ZONES } from "@/config/gym";
 import { clamp } from "./lift";
 import { glide } from "./motion";
-import { Title, useWide } from "./Scroll";
+import { Photo } from "./Photo";
+import { Title, useRise, useWide } from "./Scroll";
 
 // The way a visitor would walk round, starting from the door
 const WALK = ["turf", "platforms", "racks", "dumbbells", "studio"].map((id) => ZONES.findIndex((z) => z.id === id)).filter((i) => i >= 0);
@@ -36,6 +36,7 @@ export function FloorPlan() {
   const [i, setI] = useState(0);
   const tabs = useRef<(HTMLButtonElement | null)[]>([]);
   const zone = ZONES[i];
+  const panel = useRise<HTMLDivElement>({ y: 120, rotateX: 34, scale: 0.86 });
 
   // On desktop the section stays put and scrolling walks you through the rooms
   const track = useRef<HTMLElement>(null);
@@ -95,7 +96,7 @@ export function FloorPlan() {
               <span className="absolute left-[8%] top-full w-[16%] pt-2 text-center text-sm text-muted">Entrance</span>
             </div>
 
-            <div id="zone" role="tabpanel" aria-labelledby={`tab-${zone.id}`} className="relative mt-8 min-h-[440px] overflow-hidden rounded-2xl bg-raised lg:mt-0 lg:min-h-0">
+            <motion.div ref={panel.ref} style={panel.style} id="zone" role="tabpanel" aria-labelledby={`tab-${zone.id}`} className="relative mt-8 min-h-[440px] overflow-hidden rounded-2xl bg-raised lg:mt-0 lg:min-h-0">
               <AnimatePresence initial={false}>
                 {/* each room's photo is pulled up over the last one */}
                 <motion.div
@@ -103,7 +104,7 @@ export function FloorPlan() {
                   exit={{ opacity: still ? 0 : 0.99 }} transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }} className="absolute inset-0"
                 >
                   <motion.div initial={still ? false : { scale: 1.3 }} animate={{ scale: 1 }} transition={{ duration: 1.1, ease: [0.22, 1, 0.36, 1] }} className="absolute inset-0">
-                    <Image src={zone.img} alt={zone.alt} fill sizes="(min-width:1024px) 640px, 100vw" className="object-cover" />
+                    <Photo src={zone.img} alt={zone.alt} fill sizes="(min-width:1024px) 640px, 100vw" className="object-cover" />
                   </motion.div>
                   <div className="absolute inset-0 bg-gradient-to-t from-bg via-bg/75 to-bg/10" />
                 </motion.div>
@@ -119,7 +120,7 @@ export function FloorPlan() {
                   ))}
                 </dl>
               </motion.div>
-            </div>
+            </motion.div>
           </div>
         </div>
       </div>

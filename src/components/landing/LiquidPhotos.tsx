@@ -69,7 +69,6 @@ export default function LiquidPhotos({ section }: { section: RefObject<HTMLEleme
     if (!el) return;
     const io = new IntersectionObserver(([e]) => setVisible(e.isIntersecting));
     io.observe(el);
-    const all = [...el.querySelectorAll("img")].filter((i) => i.offsetWidth);
     let gone = false;
     // a responsive <img> reports its size on the page, not the file's, so open the same file again (it's cached)
     const add = async (img: HTMLImageElement) => {
@@ -78,9 +77,13 @@ export default function LiquidPhotos({ section }: { section: RefObject<HTMLEleme
       await file.decode().catch(() => {});
       if (file.naturalWidth && !gone) setImgs((s) => (s.some((x) => x.img === img) ? s : [...s, { img, file }]));
     };
-    all.forEach((i) => (i.complete && i.naturalWidth ? add(i) : i.addEventListener("load", () => add(i), { once: true })));
+    // listen on the section, because a photo that failed is replaced by a new <img> when it's tried again
+    const loaded = (e: Event) => e.target instanceof HTMLImageElement && e.target.offsetWidth && add(e.target);
+    el.addEventListener("load", loaded, true);
+    el.querySelectorAll("img").forEach((i) => i.offsetWidth && i.complete && i.naturalWidth && add(i));
     return () => {
       gone = true;
+      el.removeEventListener("load", loaded, true);
       io.disconnect();
     };
   }, [section]);
